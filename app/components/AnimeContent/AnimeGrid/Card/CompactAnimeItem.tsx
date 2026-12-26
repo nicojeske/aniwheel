@@ -21,7 +21,8 @@ export const CompactAnimeItem: React.FC<{
     anime: AnimeEntryModel,
     selected: boolean,
     onSelect: (id: number) => void,
-}> = ({anime, selected, onSelect}) => {
+    note?: string,
+}> = ({anime, selected, onSelect, note}) => {
 
     return (
         <div
@@ -60,6 +61,7 @@ export const CompactAnimeItem: React.FC<{
                         <span>•</span>
                         <span>{anime.averageScore}% Average score</span>
                     </div>
+                    {note && <div className="text-xs text-yellow-500/90 mt-1 truncate">{note}</div>}
                 </div>
             </div>
         </div>

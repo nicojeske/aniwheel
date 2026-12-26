@@ -56,6 +56,9 @@ export default function Impressum() {
                     <p className="text-gray-700 mb-4">
                         In general, no personal data are stored when visiting the AniWheel website. Data will not be shared with third parties without your consent. Please note that unsecured data transmission over the internet (e.g., via email) may be subject to unauthorized access by third parties.
                     </p>
+                    <p className="text-gray-700 mb-4">
+                        If you use a shared room, our server looks up the AniList username you enter at AniList and keeps the name and its public list in memory so that everyone in the room sees the same shows. Other people in the room, and anyone with its link, can see your username. This data is not written to disk and is deleted when the room ends, at the latest three hours after the last activity. We only record how many people took part and how often the wheel was spun, without names. So that a reload does not remove you from the room, your browser stores a room key until you close the tab.
+                    </p>
                     <p className={"text-gray-700 mb-4"}>
                         We use Sentry, an error tracking and performance monitoring service, to improve the stability and performance of our website. Sentry may collect certain technical data about your browser, device, and interactions with our site in the event of an error or performance issue. This data is used solely for debugging and improving the user experience. No personally identifiable information is intentionally collected or stored by Sentry.
                     </p>

@@ -10,6 +10,7 @@ import AudioPlayer from "@/app/components/Wheel/AudioPlayer";
 import {MediaSeason, MediaStatus} from "@/app/gql/graphql";
 import {AnimatePresence, motion} from "framer-motion";
 import useUserSettings from "@/app/hooks/useUserSettings";
+import {SharedSpin} from "@/app/models/Room";
 
 interface SpinningWheelModalProps {
     selectedAnimes: AnimeEntryModel[];
@@ -19,6 +20,8 @@ interface SpinningWheelModalProps {
     showConfetti: boolean;
     openingTheme: OpeningWithName | undefined;
     wheelLimit: number;
+    /** Set in a room, where the server draws the shows and the winner for everyone. */
+    shared?: { spin: SharedSpin; canSpin: boolean; onSpin: () => void };
 }
 
 const SpinningWheelModal: React.FC<SpinningWheelModalProps> = ({
@@ -28,29 +31,33 @@ const SpinningWheelModal: React.FC<SpinningWheelModalProps> = ({
                                                                    spinWheelSize = 400,
                                                                    showConfetti,
                                                                    openingTheme,
-                                                                   wheelLimit
+                                                                   wheelLimit,
+                                                                   shared
                                                                }) => {
     const wheelRef = useRef<SVGSVGElement>(null);
 
     function selectRandomAnimeTillLimit(animes: AnimeEntryModel[]): AnimeEntryModel[] {
         const limit = wheelLimit;
-        const shuffled = animes.sort(() => 0.5 - Math.random());
+        const shuffled = [...animes].sort(() => 0.5 - Math.random());
         return shuffled.slice(0, Math.min(limit, animes.length));
     }
 
-    const [filteredAnimes] = useState<AnimeEntryModel[]>(selectRandomAnimeTillLimit(selectedAnimes));
+    const [ownDraw] = useState<AnimeEntryModel[]>(() => selectRandomAnimeTillLimit(selectedAnimes));
+    const filteredAnimes = shared ? shared.spin.animes : ownDraw;
     const {autoplayOpening, setAutoplayOpening} = useUserSettings();
 
     const {isSpinning, selectedAnime, spinWheel} = useWheelAnimation({
         animes: filteredAnimes,
         wheelRef,
         onSelection,
+        sharedSpin: shared?.spin,
     });
+    const waitsForHost = !!shared && !shared.canSpin;
 
     return (
         <AnimatePresence>
             <motion.div
-                className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50"
+                className="fixed inset-0 bg-black/80 backdrop-blur-sm flex justify-center overflow-y-auto z-50"
                 initial={{opacity: 0}}
                 animate={{opacity: 1}}
                 exit={{opacity: 0}}
@@ -62,7 +69,7 @@ const SpinningWheelModal: React.FC<SpinningWheelModalProps> = ({
                 )}
 
                 <motion.div
-                    className="bg-gray-900/90 backdrop-blur-md p-8 rounded-2xl shadow-2xl max-w-5xl w-full mx-4"
+                    className="bg-gray-900/90 backdrop-blur-md p-8 rounded-2xl shadow-2xl max-w-5xl w-full mx-4 my-auto"
                     initial={{scale: 0.9, y: 20}}
                     animate={{scale: 1, y: 0}}
                     exit={{scale: 0.9, y: 20}}
@@ -132,12 +139,12 @@ const SpinningWheelModal: React.FC<SpinningWheelModalProps> = ({
                             <div className="flex items-center gap-4 w-full">
 
                                 <motion.button
-                                    onClick={spinWheel}
-                                    disabled={isSpinning}
+                                    onClick={shared ? shared.onSpin : spinWheel}
+                                    disabled={isSpinning || waitsForHost}
                                     className={`
                                         flex-1 px-6 py-3 rounded-xl font-medium text-white
                                         transition-all duration-300 transform
-                                        ${isSpinning
+                                        ${isSpinning || waitsForHost
                                         ? 'bg-gray-600 cursor-not-allowed'
                                         : 'bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 hover:-translate-y-1'
                                     }
@@ -153,11 +160,12 @@ const SpinningWheelModal: React.FC<SpinningWheelModalProps> = ({
                                             />
                                             Spinning...
                                         </span>
-                                    ) : "Spin"}
+                                    ) : waitsForHost ? "Only the host can spin" : shared ? "Spin again" : "Spin"}
                                 </motion.button>
 
                                 <motion.button
                                     onClick={onClose}
+                                    aria-label="Close the wheel"
                                     className="p-3 rounded-xl bg-gray-700 hover:bg-gray-600 transition-colors"
                                     whileTap={{scale: 0.95}}
                                 >

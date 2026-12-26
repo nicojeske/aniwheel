@@ -5,3 +5,6 @@ npm-debug.log
 README.md
 .next
 .git
+# The website imports room-server/src/protocol.ts
+room-server/node_modules
+room-server/test
