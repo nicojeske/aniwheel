@@ -1,6 +1,8 @@
-import React from "react";
-import {CompactAnimeItem} from "@/app/components/AnimeContent/AnimeGrid/Card/CompactAnimeItem";
+import React, {useState} from "react";
+import {COVER_GRID, ROW_GRID, ShowCard, ShowRow} from "@/app/components/Shows/ShowCard";
+import ViewToggle from "@/app/components/Shows/ViewToggle";
 import {RoomMatch} from "@/app/models/Room";
+import {joinNames} from "@/app/utils/animeUtils";
 import {RoomMember} from "@/room-server/src/protocol";
 
 interface MatchListProps {
@@ -12,6 +14,7 @@ interface MatchListProps {
 }
 
 export default function MatchList({matches, total, members, picked, onPick}: MatchListProps) {
+    const [isCompact, setIsCompact] = useState(false);
     const pickedIds = new Set(picked);
     // The same AniList user can be here twice, but counts once
     const people = [...new Map(members.filter(member => member.list === 'ready')
@@ -19,10 +22,10 @@ export default function MatchList({matches, total, members, picked, onPick}: Mat
     const loading = members.some(member => member.list === 'loading');
 
     if (matches.length === 0) {
-        return <p className="text-gray-400">
+        return <p className="py-16 text-center text-lg">
             {loading ? 'Loading lists...'
-                : people.length > 1 ? 'You have no shows in common. The host can try another watch status.'
-                    : people.length === 1 ? 'This list is empty. Try another watch status.'
+                : people.length > 1 ? 'You have no shows in common. The host can try another list.'
+                    : people.length === 1 ? 'This list is empty. The host can try another one.'
                         : 'No list could be loaded yet.'}
         </p>;
     }
@@ -31,43 +34,42 @@ export default function MatchList({matches, total, members, picked, onPick}: Mat
     for (const match of matches) {
         groups.set(match.owners.length, [...groups.get(match.owners.length) ?? [], match]);
     }
+    const missing = (owners: string[]) => people.filter(name => !owners.some(owner => owner.toLowerCase() === name.toLowerCase()));
+    const Show = isCompact ? ShowRow : ShowCard;
 
     return (
-        <div className="flex flex-col gap-8">
-            {people.length === 1 && (
-                <p className="text-gray-400">
-                    This is only {people[0]}&apos;s list so far. Share the link, and only the shows you have in common stay.
+        <div className="flex flex-col gap-10">
+            {(people.length === 1 || total > matches.length) && (
+                <p className="-mb-4 max-w-xl text-muted">
+                    {people.length === 1 && <>This is only {people[0]}&apos;s list so far. Share the link, and only the shows you have in common stay. </>}
+                    {total > matches.length && `Showing the ${matches.length} best rated of ${total} shows.`}
                 </p>
             )}
-            {total > matches.length && (
-                <p className="text-sm text-yellow-500">Showing the {matches.length} best rated of {total} shows.</p>
-            )}
-            {[...groups].map(([owners, shows]) => {
+            {[...groups].map(([owners, shows], index) => {
                 const ids = shows.map(show => show.anime.id);
                 const allPicked = ids.every(id => pickedIds.has(id));
                 return (
                     <section key={owners}>
-                        <div className="flex items-baseline justify-between gap-4 mb-3">
-                            <h2 className="text-lg font-medium">
+                        <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+                            <h2 className="mr-auto font-display text-xl sm:text-2xl">
                                 {people.length === 1 ? 'On the list'
                                     : owners === people.length ? "On everyone's list"
                                         : `On ${owners} of ${people.length} lists`}
-                                {' '}<span className="text-gray-400">({shows.length})</span>
+                                {' '}({shows.length})
                             </h2>
-                            <button onClick={() => onPick(ids, !allPicked)} className="text-sm text-blue-400 hover:underline">
-                                {allPicked ? 'Untick all' : 'Tick all'}
+                            <button onClick={() => onPick(ids, !allPicked)} className="text-link shrink-0 py-2 text-sm font-bold">
+                                {allPicked ? 'Unpick all' : 'Pick all'}
                             </button>
+                            {index === 0 && <ViewToggle isCompact={isCompact} onChange={setIsCompact}/>}
                         </div>
-                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
+                        <div className={isCompact ? ROW_GRID : COVER_GRID}>
                             {shows.map(({anime, owners: names}) => (
-                                <CompactAnimeItem
+                                <Show
                                     key={anime.id}
                                     anime={anime}
                                     selected={pickedIds.has(anime.id)}
                                     onSelect={() => onPick([anime.id], !pickedIds.has(anime.id))}
-                                    note={names.length < people.length
-                                        ? `Not on the list of ${people.filter(name => !names.some(owner => owner.toLowerCase() === name.toLowerCase())).join(', ')}`
-                                        : undefined}
+                                    note={names.length < people.length ? `Not on ${joinNames(missing(names))}'s list` : undefined}
                                 />
                             ))}
                         </div>

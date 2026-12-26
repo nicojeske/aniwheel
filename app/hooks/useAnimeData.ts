@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useRef, useState} from "react";
 import {getCommonAnimesForUsers} from "@/app/services/commonAnimeFinder";
 import {MediaListStatus} from "@/app/gql/graphql";
 import {animesForUser} from "@/app/queries/anilistQueries";
@@ -10,6 +10,7 @@ export const useAnimeData = () => {
     const [animes, setAnimes] = useState<AnimeEntryModel[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const latestRequest = useRef(0);
     const [fetchAnimeWithCache] = useLazyQuery(animesForUser);
     const [fetchAnimeNoCache] = useLazyQuery(animesForUser, {fetchPolicy: 'no-cache'});
 
@@ -18,14 +19,17 @@ export const useAnimeData = () => {
         userNames: string[],
         watchState: MediaListStatus
     ) => {
+        const request = ++latestRequest.current;
         setLoading(true);
         try {
             const commonAnimesResult = await getCommonAnimesForUsers(userNames, watchState, fetchFunction);
+            // Somebody has asked for another list in the meantime
+            if (request !== latestRequest.current) return null;
 
             if (commonAnimesResult.failed) {
                 const failure = commonAnimesResult.error;
                 setError(failure.message);
-                return [];
+                return null;
             }
 
             const commonAnimes = commonAnimesResult.data;
@@ -34,11 +38,12 @@ export const useAnimeData = () => {
             setError(null);
             return commonAnimes;
         } catch (error) {
+            if (request !== latestRequest.current) return null;
             setError(`Failed to fetch animes. Please try again later.`);
             Sentry.captureException(error);
-            return [];
+            return null;
         } finally {
-            setLoading(false);
+            if (request === latestRequest.current) setLoading(false);
         }
     };
 

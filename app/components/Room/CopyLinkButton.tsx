@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from "react";
+import {CheckIcon, LinkIcon} from "@heroicons/react/24/solid";
 
 export default function CopyLinkButton({code}: { code: string }) {
     const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -24,13 +25,15 @@ export default function CopyLinkButton({code}: { code: string }) {
             readOnly
             value={link()}
             aria-label="Room link"
-            onFocus={e => e.target.select()}
-            className="px-3 py-2 rounded-lg bg-gray-800 border border-gray-600"
+            onFocus={event => event.target.select()}
+            className="field-input sm:w-72"
         />;
     }
+    const Icon = status === 'copied' ? CheckIcon : LinkIcon;
     return (
-        <button onClick={copy} className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 font-medium transition-colors">
-            {status === 'copied' ? 'Link copied' : 'Copy link'}
+        <button onClick={copy} className="btn-accent">
+            <Icon className="h-5 w-5"/>
+            <span aria-live="polite">{status === 'copied' ? 'Link copied' : 'Copy link'}</span>
         </button>
     );
 }

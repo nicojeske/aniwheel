@@ -1,4 +1,5 @@
 import React, {useState} from "react";
+import Alert from "@/app/components/Layout/Alert";
 import {MAX_USERNAME_LENGTH, RoomMember} from "@/room-server/src/protocol";
 
 interface MemberListProps {
@@ -9,32 +10,38 @@ interface MemberListProps {
 }
 
 export default function MemberList({members, hostId, ownId, onRename}: MemberListProps) {
+    const own = members.find(member => member.id === ownId);
+
     return (
-        <section>
-            <h2 className="font-medium mb-3">In the room</h2>
-            <ul className="flex flex-col gap-3">
-                {members.map(member => (
-                    <li key={member.id} className={member.connected ? '' : 'opacity-50'}>
-                        <div className="flex items-center gap-2">
-                            <span
-                                aria-hidden
-                                className={`w-2 h-2 rounded-full flex-shrink-0 ${member.connected ? 'bg-green-500' : 'bg-gray-500'}`}
-                            />
-                            <span className="truncate">{member.username}</span>
-                            <span className="text-xs text-gray-400 flex-shrink-0">
-                                {[
-                                    member.id === ownId && 'you',
-                                    member.id === hostId && 'host',
-                                    !member.connected && 'away',
-                                    member.list === 'loading' && 'loading list...',
-                                ].filter(Boolean).join(', ')}
-                            </span>
-                        </div>
-                        {member.error && <p className="text-sm text-red-400 mt-1">{member.error}</p>}
-                        {member.error && member.id === ownId && <RenameForm username={member.username} onRename={onRename}/>}
-                    </li>
-                ))}
+        <section aria-label="In the room" className="flex flex-col gap-3">
+            <ul className="flex flex-wrap gap-2">
+                {members.map(member => {
+                    const notes = [
+                        member.id === ownId && 'you',
+                        member.id === hostId && 'host',
+                        !member.connected && 'away',
+                        member.list === 'loading' && 'loading list...',
+                        member.error && member.id !== ownId && 'no list',
+                    ].filter(Boolean).join(', ');
+                    return (
+                        <li
+                            key={member.id}
+                            className={`flex min-h-[40px] max-w-full items-center gap-2 rounded-full border-2 border-on-field px-4 ${
+                                member.connected ? 'bg-field-input' : 'border-dashed'
+                            }`}
+                        >
+                            <span className="truncate font-bold">{member.username}</span>
+                            {notes && <span className="shrink-0 text-sm">{notes}</span>}
+                        </li>
+                    );
+                })}
             </ul>
+            {own?.error && (
+                <div className="flex max-w-md flex-col gap-3">
+                    <Alert>{own.error}</Alert>
+                    <RenameForm key={own.username} username={own.username} onRename={onRename}/>
+                </div>
+            )}
         </section>
     );
 }
@@ -43,20 +50,22 @@ const RenameForm = ({username, onRename}: { username: string, onRename: (usernam
     const [value, setValue] = useState(username);
     return (
         <form
-            className="flex gap-2 mt-2"
-            onSubmit={e => {
-                e.preventDefault();
+            className="flex gap-2"
+            onSubmit={event => {
+                event.preventDefault();
                 if (value.trim()) onRename(value);
             }}
         >
             <input
                 value={value}
-                onChange={e => setValue(e.target.value)}
+                onChange={event => setValue(event.target.value)}
                 maxLength={MAX_USERNAME_LENGTH}
                 aria-label="AniList username"
-                className="p-2 min-w-0 flex-grow border border-gray-600 bg-gray-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                autoCapitalize="none"
+                spellCheck={false}
+                className="field-input"
             />
-            <button type="submit" className="px-3 rounded-lg bg-blue-600 hover:bg-blue-500 transition-colors">Try again</button>
+            <button type="submit" className="btn-accent shrink-0">Try again</button>
         </form>
     );
 };

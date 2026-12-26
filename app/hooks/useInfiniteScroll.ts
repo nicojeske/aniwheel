@@ -11,7 +11,8 @@ export default function useInfiniteScroll<T>(collection: T[], initialLoad = 5, l
         if (inView) {
             setCurrentlyLoaded(Math.min(currentlyLoaded + loadNew, collection.length));
         }
-    }, [inView]);
+        // Goes on until the end of the list is out of view, also on large screens
+    }, [inView, currentlyLoaded, collection.length, loadNew]);
 
     return {
         ref,

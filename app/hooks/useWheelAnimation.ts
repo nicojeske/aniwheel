@@ -7,6 +7,7 @@ import {SPIN_DURATION_MS, winningIndex} from '@/room-server/src/protocol';
 type UseWheelAnimationProps = {
     animes: AnimeEntryModel[];
     wheelRef: React.RefObject<SVGSVGElement>;
+    pointerRef: React.RefObject<SVGSVGElement>;
     onSelection: (anime: AnimeEntryModel | null) => void;
     /** In a room, the spin that the server drew for everyone. */
     sharedSpin?: SharedSpin;
@@ -15,6 +16,7 @@ type UseWheelAnimationProps = {
 export default function useWheelAnimation({
                                               animes,
                                               wheelRef,
+                                              pointerRef,
                                               onSelection,
                                               sharedSpin,
                                           }: UseWheelAnimationProps) {
@@ -74,6 +76,14 @@ export default function useWheelAnimation({
         }
     };
 
+    const flickPointer = () => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        pointerRef.current?.animate(
+            [{rotate: '-14deg'}, {rotate: '0deg'}],
+            {duration: 160, easing: 'ease-out'},
+        );
+    };
+
     const animateWheel = (timestamp: number) => {
         if (!startTimeRef.current) startTimeRef.current = timestamp;
         const elapsed = timestamp - startTimeRef.current;
@@ -100,6 +110,7 @@ export default function useWheelAnimation({
 
         if (rotationSinceLastClick >= degreesPerPin || rotationSinceLastClick < 0) {
             playClickSound();
+            flickPointer();
             lastClickRotationRef.current = currentArrowRotation;
         }
 

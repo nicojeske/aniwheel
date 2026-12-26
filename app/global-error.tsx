@@ -1,10 +1,11 @@
 "use client";
 
-import {motion, AnimatePresence} from "framer-motion";
 import {useEffect} from "react";
-import {ExclamationTriangleIcon} from "@heroicons/react/24/solid";
 import * as Sentry from "@sentry/nextjs";
+import "./globals.css";
+import {fontVariables} from "@/app/fonts";
 
+/** Replaces the whole page, including the layout, so it brings its own html and body. */
 export default function GlobalError({error}: { error: Error & { digest?: string } }) {
     useEffect(() => {
         Sentry.captureException(error);
@@ -16,73 +17,24 @@ export default function GlobalError({error}: { error: Error & { digest?: string 
     };
 
     return (
-        <html className="h-full">
-        <body className="h-full">
-        <main className="h-full bg-gradient-to-br from-slate-900 to-slate-800">
-            <AnimatePresence>
-                <motion.div
-                    initial={{opacity: 0, y: 20}}
-                    animate={{opacity: 1, y: 0}}
-                    exit={{opacity: 0, y: -20}}
-                    transition={{duration: 0.5}}
-                    className="flex h-full flex-col items-center justify-center p-8 text-center"
-                >
-                    <div className="space-y-6">
-                        {/* Error Icon */}
-                        <motion.div
-                            animate={{scale: [1, 1.1, 1]}}
-                            transition={{repeat: Infinity, duration: 2}}
-                            className="flex justify-center"
-                        >
-                            <ExclamationTriangleIcon className="h-20 w-20 text-rose-500"/>
-                        </motion.div>
-
-                        {/* Error Message */}
-                        <div className="space-y-4">
-                            <h1 className="text-4xl font-bold text-white">Oops! Something went wrong</h1>
-                            <p className="text-lg text-slate-400">
-                                We&#39;ve encountered an unexpected error. Don&#39;t worry, our team has been notified.
-                                In the meantime, you can try to reset your local data and reload the page.
-                            </p>
-                            {error.digest && (
-                                <p className="text-sm text-slate-500">Error ID: {error.digest}</p>
-                            )}
-                        </div>
-
-                        {/* Action Buttons */}
-                        <div className="flex justify-center gap-4">
-                            <motion.button
-                                whileHover={{scale: 1.05}}
-                                whileTap={{scale: 0.95}}
-                                className="rounded-lg bg-rose-600 px-6 py-3 font-medium text-white hover:bg-rose-700"
-                                onClick={handleResetStorage}
-                            >
-                                Reset Local Data
-                            </motion.button>
-
-                            <motion.button
-                                whileHover={{scale: 1.05}}
-                                whileTap={{scale: 0.95}}
-                                className="rounded-lg bg-slate-700 px-6 py-3 font-medium text-white hover:bg-slate-600"
-                                onClick={() => window.location.reload()}
-                            >
-                                Reload Page
-                            </motion.button>
-                        </div>
-
-                        {/* Support Contact */}
-                        <p className="text-slate-500">
-                            Need help?{" "}
-                            <a
-                                href="mailto:aniwheel@nicojeske.de"
-                                className="text-rose-500 hover:underline"
-                            >
-                                Contact support
-                            </a>
-                        </p>
-                    </div>
-                </motion.div>
-            </AnimatePresence>
+        <html lang="en">
+        <body className={`${fontVariables} antialiased`}>
+        <main className="flex min-h-dvh flex-col justify-center bg-field px-6 py-10 text-on-field">
+            <div className="mx-auto w-full max-w-xl">
+                <h1 className="text-balance font-display text-4xl leading-tight sm:text-5xl">Something went wrong</h1>
+                <p className="mt-4 text-lg">
+                    The error has been reported. Reloading the page often helps. If it does not, reset your local data.
+                    That forgets the usernames and picks saved in this browser.
+                </p>
+                {error.digest && <p className="mt-3 text-sm">Error ID: {error.digest}</p>}
+                <div className="mt-7 flex flex-wrap gap-3">
+                    <button onClick={() => window.location.reload()} className="btn-accent">Reload</button>
+                    <button onClick={handleResetStorage} className="btn-line">Reset local data and reload</button>
+                </div>
+                <p className="mt-7">
+                    Need help? <a href="mailto:aniwheel@nicojeske.de" className="text-link font-bold">Contact support</a>
+                </p>
+            </div>
         </main>
         </body>
         </html>
