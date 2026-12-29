@@ -2,9 +2,23 @@ import React from "react";
 import Header from "./Header";
 import {Wheel} from "@/app/components/Wheel/Wheel";
 
+// AniList's covers. If one is ever replaced there, its segment shows a plain colour.
+const COVERS = "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large";
 const SHOWS = [
-    "Frieren", "Cowboy Bebop", "Mob Psycho 100", "Monster", "Haikyu!!", "Spy x Family", "Mushishi",
-    "Steins;Gate", "One Piece", "Nichijou", "Vinland Saga", "Your Name", "Gurren Lagann", "Trigun",
+    {title: "Frieren", cover: `${COVERS}/bx154587-qQTzQnEJJ3oB.jpg`},
+    {title: "Cowboy Bebop", cover: `${COVERS}/bx1-GCsPm7waJ4kS.png`},
+    {title: "Mob Psycho 100", cover: `${COVERS}/bx21507-6YUSbh2m0N1p.jpg`},
+    {title: "Monster", cover: `${COVERS}/bx19-gtMC64182sm4.jpg`},
+    {title: "Haikyu!!", cover: `${COVERS}/bx20464-ooZUyBe4ptp9.png`},
+    {title: "Spy x Family", cover: `${COVERS}/bx140960-Kb6R5nYQfjmP.jpg`},
+    {title: "Mushishi", cover: `${COVERS}/bx457-l6cTtNgI9Bi6.png`},
+    {title: "Steins;Gate", cover: `${COVERS}/bx9253-tIUXF2gfU8Sg.jpg`},
+    {title: "One Piece", cover: `${COVERS}/bx21-ELSYx3yMPcKM.jpg`},
+    {title: "Nichijou", cover: `${COVERS}/bx10165-tw8Cz7K9tfVJ.png`},
+    {title: "Vinland Saga", cover: `${COVERS}/bx101348-2fhDFPCuMNiz.jpg`},
+    {title: "Your Name", cover: `${COVERS}/bx21519-SUo3ZQuCbYhJ.png`},
+    {title: "Gurren Lagann", cover: `${COVERS}/bx2001-XwRnjzGeFWRQ.png`},
+    {title: "Trigun", cover: `${COVERS}/bx6-wd4saT1JzStH.jpg`},
 ];
 
 /** A full-screen poster with the big wheel. Used wherever there is no list to show yet. */

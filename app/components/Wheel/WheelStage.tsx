@@ -85,7 +85,13 @@ export default function WheelStage({
 
             <div className="mx-auto grid min-h-full max-w-[1500px] grid-cols-[minmax(0,1fr)] content-center items-center gap-x-16 gap-y-5 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,420px)] lg:px-12">
                 <div className="mx-auto w-[min(86vw,50dvh)] lg:w-[min(100%,88dvh)]">
-                    <Wheel entries={animes.map(anime => anime.title)} wheelRef={wheelRef} pointerRef={pointerRef}/>
+                    <Wheel
+                        entries={animes.map(anime => ({title: anime.title, cover: anime.coverImageUrlLarge}))}
+                        wheelRef={wheelRef}
+                        pointerRef={pointerRef}
+                        isSpinning={isSpinning}
+                        winner={winner ? animes.indexOf(winner) : -1}
+                    />
                 </div>
 
                 <div className="mx-auto w-full max-w-md">
