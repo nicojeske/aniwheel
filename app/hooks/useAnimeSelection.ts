@@ -32,20 +32,20 @@ export const useAnimeSelections = () => {
             .join(',');
     };
 
-    const createLocalStorageEntry = (usernames: string[]) => {
+    const createLocalStorageEntry = (usernames: string[], watchState: MediaListStatus) => {
         const usernamesKey = getUsernamesKey(usernames);
         setUserSelectionsByUsernames(prev => ({
             ...prev,
             [usernamesKey]: {
                 userNames: usernames,
-                watchState: MediaListStatus.Current,
+                watchState,
                 selections: createEmptySelections(),
             },
         }));
         setUserSelection(prev => ({
             ...prev,
             userNames: usernames,
-            watchState: MediaListStatus.Current,
+            watchState,
             selections: createEmptySelections(),
         }));
     };
@@ -117,7 +117,6 @@ export const useAnimeSelections = () => {
                 return;
             }
 
-            console.log("lastUserSelection", lastUserSelection)
             if (lastUserSelection) {
                 setUserSelection(lastUserSelection);
             }

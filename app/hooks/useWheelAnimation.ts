@@ -1,17 +1,24 @@
 import React, { useRef, useState, useEffect } from 'react';
 import configuration from '@/configuration';
 import AnimeEntryModel from '@/app/models/AnimeEntry';
+import {SharedSpin} from '@/app/models/Room';
+import {SPIN_DURATION_MS, winningIndex} from '@/room-server/src/protocol';
 
 type UseWheelAnimationProps = {
     animes: AnimeEntryModel[];
     wheelRef: React.RefObject<SVGSVGElement>;
+    pointerRef: React.RefObject<SVGSVGElement>;
     onSelection: (anime: AnimeEntryModel | null) => void;
+    /** In a room, the spin that the server drew for everyone. */
+    sharedSpin?: SharedSpin;
 };
 
 export default function useWheelAnimation({
                                               animes,
                                               wheelRef,
+                                              pointerRef,
                                               onSelection,
+                                              sharedSpin,
                                           }: UseWheelAnimationProps) {
     const [isSpinning, setIsSpinning] = useState(false);
     const [selectedAnime, setSelectedAnime] = useState<AnimeEntryModel | null>(null);
@@ -50,7 +57,7 @@ export default function useWheelAnimation({
             // Play fanfare sound
             if (fanfareSoundRef.current && configuration.playFanfare) {
                 fanfareSoundRef.current.currentTime = 0;
-                fanfareSoundRef.current.play();
+                fanfareSoundRef.current.play().catch(ignoreBlockedSound);
             }
         } else {
             // Reset fanfare sound
@@ -65,16 +72,24 @@ export default function useWheelAnimation({
     const playClickSound = () => {
         if (clickSoundRef.current && configuration.playClicks) {
             clickSoundRef.current.currentTime = 0;
-            clickSoundRef.current.play();
+            clickSoundRef.current.play().catch(ignoreBlockedSound);
         }
+    };
+
+    const flickPointer = () => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        pointerRef.current?.animate(
+            [{rotate: '-14deg'}, {rotate: '0deg'}],
+            {duration: 160, easing: 'ease-out'},
+        );
     };
 
     const animateWheel = (timestamp: number) => {
         if (!startTimeRef.current) startTimeRef.current = timestamp;
         const elapsed = timestamp - startTimeRef.current;
 
-        const duration = 10000; // 10 seconds
-        const progress = elapsed / duration;
+        // A shared spin can start slightly in the future
+        const progress = Math.max(elapsed / SPIN_DURATION_MS, 0);
 
         const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
         const easedProgress = easeOutCubic(Math.min(progress, 1));
@@ -95,6 +110,7 @@ export default function useWheelAnimation({
 
         if (rotationSinceLastClick >= degreesPerPin || rotationSinceLastClick < 0) {
             playClickSound();
+            flickPointer();
             lastClickRotationRef.current = currentArrowRotation;
         }
 
@@ -106,29 +122,36 @@ export default function useWheelAnimation({
             currentRotationRef.current = rotation % 360;
 
             // Determine selected anime
-            const adjustedRotation = ((360 - (normalizedRotation + arrowOffset)) + 360) % 360;
-            const segmentAngle = 360 / animes.length;
-            const selectedIndex = Math.floor(adjustedRotation / segmentAngle) % animes.length;
-            const selected = animes[selectedIndex];
-            setSelectedAnime(selected);
+            setSelectedAnime(animes[winningIndex(rotation, animes.length)]);
         }
     };
 
 
-    const spinWheel = () => {
-        if (isSpinning) return;
+    const startSpin = (rotation: number, startTime?: number) => {
+        if (animationRef.current) cancelAnimationFrame(animationRef.current);
 
         setIsSpinning(true);
         setSelectedAnime(null);
 
         // Reset animation variables
-        startTimeRef.current = undefined;
-        totalRotationRef.current = Math.floor(Math.random() * 360) + 3600;
+        startTimeRef.current = startTime;
+        totalRotationRef.current = rotation;
         currentRotationRef.current = 0;
         lastClickRotationRef.current = 0;
 
         animationRef.current = requestAnimationFrame(animateWheel);
     };
+
+    const spinWheel = () => {
+        if (isSpinning) return;
+        startSpin(Math.floor(Math.random() * 360) + 3600);
+    };
+
+    useEffect(() => {
+        // Counting from the shared start lets people who join late see the wheel where everyone else does
+        if (sharedSpin) startSpin(sharedSpin.rotation, performance.now() + sharedSpin.startsAt - Date.now());
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [sharedSpin?.id]);
 
     return {
         isSpinning,
@@ -136,3 +159,6 @@ export default function useWheelAnimation({
         spinWheel,
     };
 }
+
+// Browsers refuse sound until somebody has clicked on the page, for example after a reload
+function ignoreBlockedSound() {}

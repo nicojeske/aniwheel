@@ -1,35 +1,24 @@
-import type {Metadata} from "next";
-import localFont from "next/font/local";
+import type {Metadata, Viewport} from "next";
 import "./globals.css";
 import Providers from "@/app/Providers";
-
-const geistSans = localFont({
-    src: "./fonts/GeistVF.woff",
-    variable: "--font-geist-sans",
-    weight: "100 900",
-});
-const geistMono = localFont({
-    src: "./fonts/GeistMonoVF.woff",
-    variable: "--font-geist-mono",
-    weight: "100 900",
-});
+import {fontVariables} from "@/app/fonts";
 
 export const metadata: Metadata = {
     title: "Aniwheel",
     description: "Spin the wheel to select an anime to watch with your friends!",
 };
 
-export default async function RootLayout({
-                                             children,
-                                         }: Readonly<{
-    children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+    themeColor: [
+        {media: "(prefers-color-scheme: light)", color: "#ffcf24"},
+        {media: "(prefers-color-scheme: dark)", color: "#8c1d18"},
+    ],
+};
 
+export default function RootLayout({children}: Readonly<{ children: React.ReactNode }>) {
     return (
         <html lang="en">
-        <body
-            className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-        >
+        <body className={`${fontVariables} antialiased`}>
         <Providers>
             {children}
         </Providers>

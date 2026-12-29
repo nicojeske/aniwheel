@@ -3,60 +3,171 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+  --page: #ffffff;
+  --surface: #f2f0ee;
+  --line: #d9d4cf;
+  --ink: #1c1714;
+  --muted: #655b54;
+  /* The big flat colour behind the header and the wheel */
+  --field: #ffcf24;
+  --on-field: #1c1714;
+  --field-input: #ffffff;
+  --accent: #d3261c;
+  --on-accent: #ffffff;
+  --dock: #1c1714;
+  --on-dock: #fff3df;
+  --danger: #b3190f;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --page: #171213;
+    --surface: #251d1e;
+    --line: #42373a;
+    --ink: #f7ede3;
+    --muted: #b8aaa1;
+    --field: #8c1d18;
+    --on-field: #fff1dc;
+    --field-input: #5f100d;
+    --accent: #ffcf24;
+    --on-accent: #1c1714;
+    --dock: #33292b;
+    --on-dock: #fff3df;
+    --danger: #ff9d90;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  body {
+    @apply bg-page font-sans font-medium text-ink;
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  input, select {
+    font-size: 16px;
+  }
 }
 
+@layer components {
+  .gutter {
+    @apply mx-auto w-full max-w-[1400px] px-4 sm:px-8;
+  }
 
-input[type="range"] {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  cursor: pointer;
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 py-2 font-bold transition-[transform,opacity,background-color] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+  }
+
+  .btn-accent {
+    @apply btn bg-accent text-on-accent;
+  }
+
+  .btn-lamp {
+    @apply btn bg-lamp text-night;
+  }
+
+  .btn-line {
+    @apply btn border-2 border-current;
+  }
+
+  .btn-surface {
+    @apply btn bg-surface text-ink;
+  }
+
+  .text-link {
+    @apply underline decoration-2 underline-offset-4 hover:no-underline;
+  }
+
+  .field-input {
+    @apply min-h-[48px] w-full min-w-0 rounded-xl border-2 border-on-field bg-field-input px-4 text-on-field;
+  }
+
+  .chip {
+    @apply inline-flex min-h-[40px] items-center rounded-full bg-surface px-4 text-sm font-medium;
+  }
+
+  .chip[aria-pressed="true"] {
+    @apply bg-ink text-page;
+  }
 }
 
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 12px;
-  width: 12px;
-  border-radius: 50%;
-  background-color: white;
-  margin-top: -5px; /* Centers the thumb on the track */
+/* Two sliders on one track: only the handles take the pointer */
+.range-pair input {
+  @apply pointer-events-none absolute inset-x-0 top-0 m-0 h-11 w-full appearance-none bg-transparent;
 }
 
-input[type="range"]::-moz-range-thumb {
-  height: 12px;
-  width: 12px;
-  border-radius: 50%;
-  background-color: white;
-  border: none;
-  transform: translateY(-50%); /* Centers the thumb on the track */
+.range-pair input::-webkit-slider-thumb {
+  @apply pointer-events-auto h-6 w-6 cursor-pointer appearance-none rounded-full border-4 border-solid border-ink bg-page;
 }
 
-input[type="range"]::-webkit-slider-runnable-track {
-  height: 2px;
-  border-radius: 1px;
+.range-pair input::-moz-range-thumb {
+  @apply pointer-events-auto h-4 w-4 cursor-pointer rounded-full border-4 border-solid border-ink bg-page;
 }
 
-input[type="range"]::-moz-range-track {
-  height: 2px;
-  border-radius: 1px;
+.slider {
+  accent-color: currentColor;
 }
 
-input[type="range"]:focus {
-  outline: none;
+dialog {
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+@keyframes turn {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes rise {
+  from { transform: translateY(24px); opacity: 0; }
+}
+
+/* The bulbs around the wheel take turns, never faster than twice a second */
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+.lights-slow {
+  animation: blink 2.4s infinite;
+}
+
+.lights-fast {
+  animation: blink 0.6s infinite;
+}
+
+.lights-won {
+  animation: blink 1s infinite;
+}
+
+.lights-second {
+  animation-direction: reverse;
+}
+
+.fade-in {
+  animation: fade-in 500ms ease-out;
+}
+
+.turn-slowly {
+  animation: turn 120s linear infinite;
+}
+
+.rise {
+  animation: rise 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn-slowly, .rise, .fade-in, .lights-slow, .lights-fast, .lights-won {
+    animation: none;
+  }
 }
